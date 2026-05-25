@@ -1,0 +1,702 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Pentecostés: La Venida del Espíritu Santo</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@400;700&family=Lora:ital,wght@0,400;0,600;1,400&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <style>
+        body {
+            margin: 0;
+            overflow-x: hidden;
+            font-family: 'Lora', serif;
+            background-color: #0a0a0a;
+            color: #ffffff;
+            /* Prevent scrolling while loading */
+            overflow-y: hidden; 
+        }
+
+        h1, h2, h3, .title-font {
+            font-family: 'Cinzel', serif;
+        }
+
+        #canvas-container {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100vw;
+            height: 100vh;
+            z-index: -1; /* Send to back */
+            opacity: 0.6;
+            pointer-events: none; /* Let clicks pass through */
+        }
+
+        .glass-panel {
+            background: rgba(20, 20, 25, 0.8);
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 69, 0, 0.3);
+            box-shadow: 0 4px 30px rgba(0, 0, 0, 0.5), 0 0 20px rgba(255, 69, 0, 0.2);
+        }
+
+        .fire-gradient {
+            background: linear-gradient(135deg, #ff4500, #ffa500, #ff0000);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .button-glow {
+            transition: all 0.3s ease;
+            position: relative;
+            overflow: hidden;
+            background: linear-gradient(45deg, #b30000, #ff4500);
+        }
+
+        .button-glow:hover {
+            transform: scale(1.05);
+            box-shadow: 0 0 30px rgba(255, 69, 0, 0.8);
+        }
+
+        .button-glow::before {
+            content: '';
+            position: absolute;
+            top: -50%;
+            left: -50%;
+            width: 200%;
+            height: 200%;
+            background: rgba(255, 255, 255, 0.2);
+            transform: rotate(45deg);
+            animation: shine 3s infinite;
+        }
+
+        @keyframes shine {
+            0% { transform: translateX(-100%) rotate(45deg); }
+            100% { transform: translateX(100%) rotate(45deg); }
+        }
+
+        .fade-in {
+            animation: fadeIn 1s forwards;
+        }
+
+        .fade-out {
+            animation: fadeOut 0.5s forwards;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        @keyframes fadeOut {
+            from { opacity: 1; transform: translateY(0); }
+            to { opacity: 0; transform: translateY(-20px); }
+        }
+
+        .gift-card {
+            display: none; /* Hidden initially */
+            transform-style: preserve-3d;
+            transition: transform 0.6s;
+        }
+        
+        .gift-card.show {
+            display: block;
+            animation: popIn 0.8s cubic-bezier(0.175, 0.885, 0.32, 1.275) forwards;
+        }
+
+        @keyframes popIn {
+            0% { opacity: 0; transform: scale(0.5) rotateX(45deg); }
+            100% { opacity: 1; transform: scale(1) rotateX(0deg); }
+        }
+
+        .loader-wrapper {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100vw;
+            height: 100vh;
+            background: #000;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            z-index: 9999;
+            transition: opacity 1s;
+        }
+
+        .flame-loader {
+            font-size: 3rem;
+            color: #ff4500;
+            animation: flicker 1s infinite alternate;
+        }
+
+        @keyframes flicker {
+            0%, 100% { opacity: 1; transform: scale(1); text-shadow: 0 0 10px #ff4500; }
+            50% { opacity: 0.7; transform: scale(0.9); text-shadow: 0 0 20px #ff0000; }
+        }
+
+        .holy-spirit-icon {
+            filter: drop-shadow(0 0 10px rgba(255, 255, 255, 0.5));
+        }
+
+        /* Scrollbar styling */
+        ::-webkit-scrollbar { width: 8px; }
+        ::-webkit-scrollbar-track { background: #1a1a1a; }
+        ::-webkit-scrollbar-thumb { background: #ff4500; border-radius: 4px; }
+        ::-webkit-scrollbar-thumb:hover { background: #ffa500; }
+    </style>
+</head>
+<body class="antialiased selection:bg-orange-500 selection:text-white">
+
+    <!-- Contenedor oculto estructurado para Historia de Instagram (1080x1920) -->
+    <div id="ig-export-container" style="position: absolute; left: -9999px; top: -9999px; width: 1080px; height: 1920px; background-color: #050505; background-image: radial-gradient(circle at 50% 30%, #4a1500 0%, #050505 70%); display: flex; flex-direction: column; padding: 60px; font-family: 'Lora', serif; z-index: -10;">
+        <div style="flex: 1; border: 2px solid rgba(255, 69, 0, 0.4); border-radius: 80px; display: flex; flex-direction: column; justify-content: space-between; align-items: center; padding: 100px 80px; background: rgba(20, 20, 25, 0.8); box-shadow: inset 0 0 100px rgba(255, 69, 0, 0.1);">
+            
+            <!-- Header Export -->
+            <div style="text-align: center; display: flex; flex-direction: column; align-items: center; gap: 40px;">
+                <div style="width: 160px; height: 160px; background: rgba(255, 69, 0, 0.1); border-radius: 50%; display: flex; justify-content: center; align-items: center; border: 2px solid rgba(255, 69, 0, 0.3);">
+                    <svg width="80" height="80" viewBox="0 0 24 24" fill="currentColor">
+                        <path d="M12,2C10,6 6,8 2,9C6,10 10,12 12,16C14,12 18,10 22,9C18,8 14,6 12,2 Z" fill="#FFA500"/>
+                        <path d="M12,5C10.5,8 7.5,9.5 4.5,10.5C7.5,11.5 10.5,13 12,16C13.5,13 16.5,11.5 19.5,10.5C16.5,9.5 13.5,8 12,5 Z" fill="#FFF" opacity="0.8"/>
+                    </svg>
+                </div>
+                <h1 style="font-family: 'Cinzel', serif; font-size: 45px; letter-spacing: 12px; color: #ff8c00; margin: 0;">PENTECOSTÉS</h1>
+            </div>
+
+            <!-- Content Export -->
+            <div style="text-align: center; display: flex; flex-direction: column; align-items: center; gap: 50px; width: 100%;">
+                <div id="export-type" style="color: #fca5a5; font-size: 35px; font-weight: bold; letter-spacing: 6px; text-transform: uppercase;">Tipo de Gracia</div>
+                <h2 id="export-title" style="font-family: 'Cinzel', serif; font-size: 110px; font-weight: bold; color: #ff5500; margin: 0; line-height: 1.1; text-shadow: 0 0 40px rgba(255, 85, 0, 0.4);">Nombre del Don</h2>
+                <div style="width: 200px; height: 8px; background-color: #ff5500; border-radius: 10px;"></div>
+                <p id="export-explanation" style="font-size: 42px; color: #e5e7eb; font-style: italic; line-height: 1.6; margin: 0; padding: 0 20px;">Explicación</p>
+            </div>
+
+            <!-- Prayer Export -->
+            <div style="background: rgba(0, 0, 0, 0.6); padding: 70px; border-radius: 50px; border: 1px solid rgba(255, 255, 255, 0.15); width: 100%; text-align: center;">
+                <h4 style="color: #fbbf24; font-size: 32px; font-weight: bold; margin: 0 0 40px 0; letter-spacing: 4px;">ORACIÓN PARA TI</h4>
+                <p id="export-prayer" style="font-size: 40px; color: #d1d5db; line-height: 1.6; margin: 0; font-family: 'Lora', serif;">Oración</p>
+            </div>
+
+            <!-- Footer Export -->
+            <div style="font-size: 28px; color: #6b7280; letter-spacing: 2px; margin-top: 20px;">
+                El fuego que transforma el corazón
+            </div>
+        </div>
+    </div>
+
+    <!-- Pantalla de carga -->
+    <div class="loader-wrapper" id="loader">
+        <div class="text-center">
+            <i class="fas fa-fire flame-loader mb-4"></i>
+            <h2 class="title-font text-2xl tracking-widest text-orange-500">Invocando...</h2>
+        </div>
+    </div>
+
+    <!-- Contenedor 3D Three.js -->
+    <div id="canvas-container"></div>
+
+    <!-- Contenido Principal -->
+    <main class="relative z-10 min-h-screen flex flex-col items-center justify-center p-4 sm:p-8" id="main-content" style="opacity: 0;">
+        
+        <div class="max-w-4xl w-full mx-auto space-y-12">
+            
+            <!-- Encabezado -->
+            <header class="text-center space-y-4">
+                <div class="inline-block p-4 rounded-full bg-orange-500/10 mb-4 border border-orange-500/30">
+                    <svg class="w-16 h-16 text-white holy-spirit-icon" viewBox="0 0 24 24" fill="currentColor">
+                        <!-- Icono SVG de Paloma estilizada -->
+                        <path d="M12,2C10,6 6,8 2,9C6,10 10,12 12,16C14,12 18,10 22,9C18,8 14,6 12,2 Z" fill="#FFA500"/>
+                        <path d="M12,5C10.5,8 7.5,9.5 4.5,10.5C7.5,11.5 10.5,13 12,16C13.5,13 16.5,11.5 19.5,10.5C16.5,9.5 13.5,8 12,5 Z" fill="#FFF" opacity="0.8"/>
+                    </svg>
+                </div>
+                <h1 class="text-5xl sm:text-7xl font-bold fire-gradient tracking-wider drop-shadow-lg">PENTECOSTÉS</h1>
+                <p class="text-xl sm:text-2xl font-light text-gray-300 italic">El fuego que transforma el corazón</p>
+            </header>
+
+            <!-- ¿Qué es Pentecostés? -->
+            <section class="glass-panel rounded-2xl p-6 sm:p-10 text-center sm:text-left space-y-6">
+                <h2 class="text-3xl font-bold text-orange-400 border-b border-orange-500/30 pb-2 inline-block">¿Qué es Pentecostés?</h2>
+                <div class="text-gray-200 space-y-4 text-lg leading-relaxed">
+                    <p>
+                        Cincuenta días después de la Pascua, celebramos la venida del <strong>Espíritu Santo</strong> sobre los apóstoles y la Virgen María. Es el momento en que la Iglesia nace y se lanza a transformar el mundo.
+                    </p>
+                    <p>
+                        No es solo un evento histórico; es una realidad viva hoy. El Espíritu Santo viene como un fuego que no destruye, sino que ilumina, purifica y enciende nuestros corazones con amor, dándonos la fuerza para vivir nuestra fe.
+                    </p>
+                </div>
+            </section>
+
+            <!-- Área Interactiva -->
+            <section class="text-center space-y-8 py-8" id="interaction-area">
+                <h3 class="text-2xl font-semibold text-white">¿Estás listo para recibir Su gracia?</h3>
+                <p class="text-gray-400">Abre tu corazón y descubre qué regalo tiene el Espíritu Santo para ti en este momento de tu vida.</p>
+                
+                <button id="btn-receive" class="button-glow text-white font-bold py-4 px-10 rounded-full text-xl shadow-xl border border-orange-400/50 flex items-center justify-center mx-auto space-x-3">
+                    <i class="fas fa-dove"></i>
+                    <span>Ven, Espíritu Santo</span>
+                </button>
+            </section>
+
+            <!-- Tarjeta de Regalo (Oculta por defecto) -->
+            <section id="gift-result" class="gift-card max-w-2xl mx-auto mt-8 relative">
+                <div class="absolute inset-0 bg-gradient-to-r from-orange-600 to-red-600 rounded-3xl blur-xl opacity-50"></div>
+                <div id="capture-area" class="glass-panel rounded-3xl p-8 sm:p-12 relative z-10 border-t border-l border-white/20 text-center space-y-6">
+                    <div class="text-orange-400 mb-2 font-bold tracking-widest uppercase text-sm" id="gift-type">Tipo de Gracia</div>
+                    <h2 class="text-4xl sm:text-5xl font-bold text-white fire-gradient mb-4" id="gift-title">Nombre del Don</h2>
+                    
+                    <div class="w-16 h-1 bg-orange-500 mx-auto rounded-full"></div>
+                    
+                    <div class="text-gray-200 text-lg italic my-6 leading-relaxed" id="gift-explanation">
+                        "Explicación profunda pero comprensible del don, fruto o gracia recibida."
+                    </div>
+                    
+                    <div class="bg-black/30 p-6 rounded-xl mt-6 border border-white/10">
+                        <h4 class="text-orange-300 font-semibold mb-3 text-sm tracking-wide">ORACIÓN PARA TI</h4>
+                        <p class="text-gray-300 font-serif leading-relaxed" id="gift-prayer">
+                            "Espíritu Santo, concédeme la gracia de..."
+                        </p>
+                    </div>
+
+                    <div id="action-buttons" class="mt-8 flex flex-col sm:flex-row items-center justify-center gap-4 sm:gap-8">
+                        <button id="btn-download" class="button-glow text-white font-bold py-3 px-6 rounded-full text-sm shadow-lg border border-orange-400/50 flex items-center space-x-2 w-full sm:w-auto justify-center">
+                            <i class="fas fa-download"></i>
+                            <span>Descargar Tarjeta</span>
+                        </button>
+                        <button id="btn-reset" class="text-sm text-gray-400 hover:text-white transition-colors border-b border-transparent hover:border-white pb-1">
+                            Recibir otra gracia
+                        </button>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Pie de página -->
+            <footer class="text-center text-gray-500 text-sm pb-8 mt-16 border-t border-gray-800 pt-8">
+                <p>Una experiencia interactiva para renovar el espíritu.</p>
+            </footer>
+
+        </div>
+    </main>
+
+    <script>
+        // --- BASE DE DATOS DE DONES, FRUTOS Y GRACIAS (30 Elementos) ---
+        const holyGifts = [
+            // Los 7 Dones tradicionales
+            {
+                type: "Don del Espíritu Santo",
+                title: "Sabiduría",
+                explanation: "No es solo conocimiento humano, sino la capacidad de ver el mundo, a las personas y a ti mismo a través de los ojos de Dios. Te ayuda a saborear lo divino en lo cotidiano.",
+                prayer: "Espíritu Santo, concédeme el don de la Sabiduría. Que aprenda a valorar lo que realmente importa, a ver más allá de las apariencias y a elegir siempre los caminos que me acercan a Tu amor infinito."
+            },
+            {
+                type: "Don del Espíritu Santo",
+                title: "Entendimiento",
+                explanation: "La luz que ilumina tu mente para comprender las verdades profundas de la fe y el sentido de la vida. Es un rayo de luz en medio de la confusión.",
+                prayer: "Espíritu Santo, dame el don del Entendimiento. Ilumina mis zonas oscuras, ayúdame a comprender Tus propósitos en mi vida, especialmente cuando las cosas no tienen sentido, y dame claridad mental."
+            },
+            {
+                type: "Don del Espíritu Santo",
+                title: "Consejo",
+                explanation: "Una brújula interior. Te inspira a tomar las decisiones correctas en momentos difíciles y te da las palabras precisas para guiar y ayudar a otros que lo necesitan.",
+                prayer: "Espíritu Divino, otórgame el don del Consejo. Que mi voz sea un eco de Tu paz para los que sufren, y que en mis propias encrucijadas, sepa escuchar Tu susurro guiando mis pasos."
+            },
+            {
+                type: "Don del Espíritu Santo",
+                title: "Fortaleza",
+                explanation: "El valor inquebrantable para enfrentar las dificultades, superar los miedos y mantenerte firme en tus convicciones cuando la corriente va en contra.",
+                prayer: "Espíritu de Poder, inúndame con tu Fortaleza. Cuando sienta que no puedo más, sé mi roca. Dame la valentía para no rendirme ante el cansancio y para defender siempre lo que es justo y bueno."
+            },
+            {
+                type: "Don del Espíritu Santo",
+                title: "Ciencia",
+                explanation: "Te permite ver la huella de Dios en toda la creación. Reconocer que la naturaleza, la ciencia y las personas son un reflejo de la belleza del Creador, evitando apegarnos a lo material como si fuera lo único.",
+                prayer: "Espíritu Creador, dame el don de la Ciencia. Que aprenda a maravillarme con el universo, a cuidar de la naturaleza y a utilizar todo lo creado como un puente para llegar a Ti, sin perderme en las cosas pasajeras."
+            },
+            {
+                type: "Don del Espíritu Santo",
+                title: "Piedad",
+                explanation: "Sana el corazón duro y te da una ternura especial hacia Dios, viéndolo como un Padre amoroso, y hacia los demás, viéndolos como verdaderos hermanos, despertando la compasión.",
+                prayer: "Espíritu de Amor, despierta en mí el don de la Piedad. Enséñame a rezar con el corazón de un niño que confía en su Padre, y dame ojos de misericordia para no juzgar, sino amar a quienes me rodean."
+            },
+            {
+                type: "Don del Espíritu Santo",
+                title: "Temor de Dios",
+                explanation: "No es miedo a un castigo, sino el respeto profundo y el asombro reverencial ante la grandeza del amor de Dios. Es el deseo sincero de no querer fallarle ni apartarte de Él porque lo amas.",
+                prayer: "Espíritu Santo, infunde en mí el Santo Temor. Que me maraville tanto de Tu bondad que mi mayor preocupación sea corresponder a Tu amor, alejándome de todo aquello que me separe de Ti."
+            },
+            
+            // Frutos del Espíritu (Gálatas 5, 22-23)
+            {
+                type: "Fruto del Espíritu",
+                title: "Amor (Caridad)",
+                explanation: "La capacidad de entregarte a los demás sin esperar nada a cambio. Es el amor que perdona, que sirve, que se sacrifica y que busca siempre el bien del otro por encima del propio egoísmo.",
+                prayer: "Espíritu Consolador, que Tu amor inunde mi ser. Enséñame a amar a los demás, incluso a los que me cuesta querer. Haz de mi vida un instrumento de caridad concreta, que donde haya odio, yo ponga amor."
+            },
+            {
+                type: "Fruto del Espíritu",
+                title: "Alegría (Gozo)",
+                explanation: "Una felicidad profunda y estable que no depende de que las cosas salgan bien. Es la certeza interior de saberte amado por Dios, una luz que brilla incluso en la tristeza.",
+                prayer: "Espíritu de Gozo, derrama tu alegría sobre mi corazón. Que no me deje robar la sonrisa por las preocupaciones del día a día. Hazme un portador de esperanza y buen humor para quienes están desanimados."
+            },
+            {
+                type: "Fruto del Espíritu",
+                title: "Paz",
+                explanation: "Una serenidad interior indestructible. Es la calma del corazón que sabe que todo está en las manos de Dios, alejando la ansiedad, el estrés y la necesidad de controlarlo todo.",
+                prayer: "Espíritu de Paz, calma las tormentas de mi mente. En medio del ruido y el estrés, regálame Tu silencio y Tu tranquilidad. Que aprenda a soltar mis ansiedades y a confiar plenamente en Tu providencia."
+            },
+            {
+                type: "Fruto del Espíritu",
+                title: "Paciencia",
+                explanation: "La virtud de soportar las contrariedades de la vida, los defectos de los demás y nuestros propios tiempos sin perder la calma. Es saber esperar el momento de Dios sin desesperar.",
+                prayer: "Espíritu Paciente, aplaca mi prisa y mi irritabilidad. Dame la capacidad de esperar sin quejarme, de tolerar las fallas ajenas con dulzura y de aceptar que Tus tiempos son siempre mejores que los míos."
+            },
+            {
+                type: "Fruto del Espíritu",
+                title: "Longanimidad",
+                explanation: "La constancia y firmeza de ánimo ante las adversidades prolongadas. Es no cansarse de hacer el bien, incluso cuando no se ven resultados inmediatos o cuando hay mucho cansancio.",
+                prayer: "Espíritu Santo, concédeme la Longanimidad. Cuando el camino se haga largo y las dificultades no cesen, dame la fuerza para no abandonar. Ayúdame a perseverar en el bien, confiando en que la cosecha llegará a su tiempo."
+            },
+            {
+                type: "Fruto del Espíritu",
+                title: "Benignidad",
+                explanation: "Una actitud amable, dulce y complaciente. Es la voluntad constante de tratar bien a todas las personas, de ser suave en las palabras y acogedor en el trato, reflejando la ternura divina.",
+                prayer: "Espíritu de Bondad, haz que mis palabras sean siempre un bálsamo y nunca una herida. Moldea mi carácter para que sea afable, para que quien se acerque a mí se sienta bienvenido, valorado y tratado con dulzura."
+            },
+            {
+                type: "Fruto del Espíritu",
+                title: "Bondad",
+                explanation: "La inclinación natural a hacer el bien a los demás. No es solo no hacer daño, sino buscar activamente beneficiar a quien lo necesita, actuando con generosidad y rectitud de intención.",
+                prayer: "Espíritu Santo, llena mi corazón de Bondad. Enséñame a ver las necesidades de los demás antes que las mías. Que mis acciones diarias estén motivadas por el deseo sincero de hacer el bien, sin segundas intenciones."
+            },
+            {
+                type: "Fruto del Espíritu",
+                title: "Mansedumbre",
+                explanation: "La fuerza bajo control. Es la capacidad de reaccionar ante ofensas sin ira ni deseo de venganza. Es ser humilde y dócil ante Dios, y suave ante la agresividad del mundo.",
+                prayer: "Espíritu de Mansedumbre, aplaca mis enojos y orgullos. Enséñame a responder a los ataques con calma y a no dejarme llevar por la ira. Dame un corazón dócil a Tus inspiraciones y amable con todos."
+            },
+            {
+                type: "Fruto del Espíritu",
+                title: "Fidelidad",
+                explanation: "Mantenerse leal a los compromisos asumidos, tanto con Dios como con las personas. Es la firmeza en la palabra dada y la perseverancia en la fe a pesar de las tentaciones o cambios de humor.",
+                prayer: "Espíritu Fiel, fortalece mi voluntad. Que sea una persona de palabra, leal a mis promesas y compromisos. Ayúdame a ser fiel a Ti todos los días, no solo cuando es fácil, sino sobre todo cuando cuesta."
+            },
+            {
+                type: "Fruto del Espíritu",
+                title: "Modestia",
+                explanation: "El equilibrio y respeto en el comportamiento, en la forma de hablar y de vestir. Es la decencia que evita llamar la atención de forma egoísta, valorando el pudor y la dignidad del cuerpo y del alma.",
+                prayer: "Espíritu Santo, concédeme el fruto de la Modestia. Que mi manera de vivir sea un reflejo de respeto por mí mismo y por los demás. Ayúdame a encontrar el equilibrio, evitando la vanidad y valorando la belleza de la sencillez."
+            },
+            {
+                type: "Fruto del Espíritu",
+                title: "Templanza (Dominio de sí)",
+                explanation: "El control sobre los propios instintos, deseos y pasiones. Te da la fuerza para moderar los excesos, evitando que los placeres materiales dominen tu voluntad y afecten tu libertad interior.",
+                prayer: "Espíritu de Dominio, sé el dueño de mis pasiones. Ayúdame a no ser esclavo de mis impulsos, a saber decir 'no' a lo que me daña y a usar los bienes del mundo con equilibrio y justa medida."
+            },
+            {
+                type: "Fruto del Espíritu",
+                title: "Castidad",
+                explanation: "La integración armoniosa de la sexualidad en la persona. Es vivir el amor de forma pura y respetuosa según el propio estado de vida, valorando al otro como un don y no como un objeto de uso.",
+                prayer: "Espíritu Purificador, concédeme la Castidad. Que sepa amar con un corazón puro y transparente. Líbrame del egoísmo y enséñame a respetar la dignidad propia y ajena en todos mis pensamientos, miradas y acciones."
+            },
+
+            // Gracias Especiales y Carismas
+            {
+                type: "Gracia del Espíritu",
+                title: "Consuelo Divino",
+                explanation: "Una caricia al alma en momentos de tristeza o duelo. Es sentir la compañía cálida de Dios que te dice 'no estás solo', secando tus lágrimas y renovando tus fuerzas para continuar.",
+                prayer: "Dulce Huésped del alma, ven a mis tristezas. Te entrego mis lágrimas y mis heridas. Sé Tú mi Consuelo, abraza mi dolor y recuérdame que Tu amor es más grande que cualquier pérdida o sufrimiento que esté atravesando."
+            },
+            {
+                type: "Gracia del Espíritu",
+                title: "Claridad Vocacional",
+                explanation: "La luz necesaria para entender a qué te llama Dios en tu vida. Es esa certeza interior que te ayuda a tomar grandes decisiones sobre tu futuro, tu profesión o tu estado de vida con paz.",
+                prayer: "Espíritu de Verdad, disipa mis dudas sobre el futuro. Ilumina mi mente para descubrir la misión para la cual me has creado. Dame valentía para dar el paso hacia lo que me pides y paz para aceptar Tu voluntad."
+            },
+            {
+                type: "Gracia del Espíritu",
+                title: "Perdón Interior",
+                explanation: "La fuerza sobrenatural para soltar rencores arraigados. Te libera del veneno del resentimiento, permitiéndote perdonar a quienes te hirieron profundamente y sanar tus propios recuerdos.",
+                prayer: "Espíritu Sanador, entra en las habitaciones cerradas de mi pasado. Dame la gracia inmensa de poder perdonar de corazón a quien me hizo daño. Arranca de mí todo rencor y lléname de Tu amor liberador."
+            },
+            {
+                type: "Gracia del Espíritu",
+                title: "Coraje para Testificar",
+                explanation: "La audacia (parresía) de hablar de Dios y de tu fe sin vergüenza. Es vencer el miedo al 'qué dirán' para ser un auténtico reflejo del Evangelio en tu familia, trabajo o grupo de amigos.",
+                prayer: "Espíritu de Pentecostés, quita de mí la cobardía y la vergüenza. Enciende en mi lengua el fuego de Tu palabra. Que no tenga miedo de mostrarme como hijo de Dios y que mi vida sea un testimonio vivo de Tu amor."
+            },
+            {
+                type: "Gracia del Espíritu",
+                title: "Aceptación de Sí Mismo",
+                explanation: "La mirada compasiva hacia tus propias debilidades y virtudes. Es dejar de compararte con los demás y amarte como Dios te ama, reconociendo tu valor infinito a pesar de tus defectos.",
+                prayer: "Espíritu de Luz, ayúdame a verme a través de Tus ojos. Sana mis inseguridades y mis complejos. Enséñame a abrazar mi historia, a aceptar mis limitaciones y a reconocer la obra maestra que estás haciendo en mí."
+            },
+            {
+                type: "Gracia del Espíritu",
+                title: "Desapego",
+                explanation: "La libertad interior respecto a las cosas materiales, el éxito o la opinión ajena. Es comprender que nada de esto te define, poniendo tu seguridad y confianza únicamente en el amor de Dios.",
+                prayer: "Espíritu Libre, rompe mis cadenas y apegos. Que no ponga mi corazón en el dinero, el prestigio o en personas que me alejan de Ti. Enséñame a vivir con manos abiertas, confiando en que Tú eres mi única y verdadera riqueza."
+            },
+            {
+                type: "Gracia del Espíritu",
+                title: "Dulzura en el Sufrimiento",
+                explanation: "La capacidad incomprensible humanamente de mantener la paz e incluso encontrar un sentido redentor cuando se atraviesa una enfermedad, un problema grave o un dolor agudo, uniéndolo a la cruz de Cristo.",
+                prayer: "Espíritu Consolador, sosténme en mis cruces. Cuando el sufrimiento llame a mi puerta, no permitas que caiga en la desesperación. Regálame esa dulzura interior que me permita unir mi dolor al Tuyo y ofrecerlo por el bien del mundo."
+            },
+            {
+                type: "Gracia del Espíritu",
+                title: "Renovación de la Fe",
+                explanation: "Un 'despertar' espiritual. Es reavivar la chispa cuando la rutina ha vuelto fría tu relación con Dios. Te devuelve el asombro y las ganas de rezar, leer la Palabra y participar en los sacramentos.",
+                prayer: "Espíritu Vivificador, sopla sobre las cenizas de mi fe. Despiértame del letargo espiritual y de la costumbre. Renueva en mí el primer amor, que vuelva a sentir hambre de Tu Palabra y sed de estar Contigo."
+            },
+            {
+                type: "Gracia del Espíritu",
+                title: "Gratitud Constante",
+                explanation: "La capacidad de reconocer las bendiciones diarias, incluso en las cosas pequeñas. Es un corazón que deja de quejarse por lo que falta y comienza a alabar por todo lo que tiene, cambiando la perspectiva de la vida.",
+                prayer: "Espíritu de Acción de Gracias, abre mis ojos a Tus dones cotidianos. Líbrame del virus de la queja. Que mi primer pensamiento al despertar sea un 'Gracias', sabiendo que todo lo que respiro es un regalo de Tu inmenso amor."
+            },
+            {
+                type: "Gracia del Espíritu",
+                title: "Intercesión",
+                explanation: "Un impulso fuerte para orar intensamente por los demás. Es sentir el dolor del mundo o de una persona en particular y ponerse como puente ante Dios, pidiendo por sus necesidades con fe profunda.",
+                prayer: "Espíritu de Oración, enséñame a rezar por mis hermanos. Pon en mi mente a aquellos que más necesitan de mis oraciones hoy. Haz de mí un intercesor incansable, que levante los brazos al cielo clamando misericordia por el mundo."
+            },
+            {
+                type: "Gracia del Espíritu",
+                title: "Docilidad",
+                explanation: "La flexibilidad del alma para dejarse guiar por Dios. Es renunciar a querer controlarlo todo y tener la disposición de decir 'hágase tu voluntad', confiando en que Sus planes son mejores.",
+                prayer: "Espíritu Santo, moldea mi voluntad dura. Enséñame a soltar el control y a dejarme conducir por Ti, incluso por caminos que no entiendo. Que mi respuesta ante Tus mociones sea siempre un sí rápido, alegre y dócil."
+            }
+        ];
+
+        // --- THREE.JS BACKGROUND ---
+        const initThreeJS = () => {
+            const container = document.getElementById('canvas-container');
+            const scene = new THREE.Scene();
+            
+            // Camera
+            const camera = new THREE.PerspectiveCamera(75, window.innerWidth / window.innerHeight, 0.1, 1000);
+            camera.position.z = 30;
+
+            // Renderer
+            const renderer = new THREE.WebGLRenderer({ alpha: true, antialias: true });
+            renderer.setSize(window.innerWidth, window.innerHeight);
+            renderer.setPixelRatio(window.devicePixelRatio);
+            container.appendChild(renderer.domElement);
+
+            // Particles (Representing Holy Spirit fire/wind)
+            const particlesGeometry = new THREE.BufferGeometry();
+            const particlesCount = 2000;
+            
+            const posArray = new Float32Array(particlesCount * 3);
+            const colorsArray = new Float32Array(particlesCount * 3);
+
+            for(let i = 0; i < particlesCount * 3; i+=3) {
+                // Position: spread across screen
+                posArray[i] = (Math.random() - 0.5) * 100;     // x
+                posArray[i+1] = (Math.random() - 0.5) * 100 - 20; // y (start slightly lower)
+                posArray[i+2] = (Math.random() - 0.5) * 50;    // z
+
+                // Colors: Fire palette (Red, Orange, Yellow)
+                const colorType = Math.random();
+                if(colorType < 0.4) {
+                    // Reddish
+                    colorsArray[i] = 1.0;
+                    colorsArray[i+1] = 0.2 + Math.random() * 0.2;
+                    colorsArray[i+2] = 0.0;
+                } else if(colorType < 0.8) {
+                    // Orangish
+                    colorsArray[i] = 1.0;
+                    colorsArray[i+1] = 0.4 + Math.random() * 0.3;
+                    colorsArray[i+2] = 0.0;
+                } else {
+                    // Yellowish/White
+                    colorsArray[i] = 1.0;
+                    colorsArray[i+1] = 0.8 + Math.random() * 0.2;
+                    colorsArray[i+2] = 0.5 + Math.random() * 0.5;
+                }
+            }
+
+            particlesGeometry.setAttribute('position', new THREE.BufferAttribute(posArray, 3));
+            particlesGeometry.setAttribute('color', new THREE.BufferAttribute(colorsArray, 3));
+
+            // Create circular texture for particles programmatically
+            const canvas = document.createElement('canvas');
+            canvas.width = 16;
+            canvas.height = 16;
+            const context = canvas.getContext('2d');
+            const gradient = context.createRadialGradient(8, 8, 0, 8, 8, 8);
+            gradient.addColorStop(0, 'rgba(255,255,255,1)');
+            gradient.addColorStop(1, 'rgba(255,255,255,0)');
+            context.fillStyle = gradient;
+            context.fillRect(0, 0, 16, 16);
+            const texture = new THREE.CanvasTexture(canvas);
+
+            const particlesMaterial = new THREE.PointsMaterial({
+                size: 0.5,
+                vertexColors: true,
+                map: texture,
+                transparent: true,
+                blending: THREE.AdditiveBlending,
+                depthWrite: false
+            });
+
+            const particlesMesh = new THREE.Points(particlesGeometry, particlesMaterial);
+            scene.add(particlesMesh);
+
+            // Animation Loop
+            let mouseY = 0;
+            let mouseX = 0;
+
+            document.addEventListener('mousemove', (event) => {
+                mouseX = event.clientX;
+                mouseY = event.clientY;
+            });
+
+            const clock = new THREE.Clock();
+
+            const animate = () => {
+                requestAnimationFrame(animate);
+                const elapsedTime = clock.getElapsedTime();
+
+                // Rotate whole system slowly
+                particlesMesh.rotation.y = elapsedTime * 0.05;
+
+                // Move particles upwards to simulate fire/wind
+                const positions = particlesGeometry.attributes.position.array;
+                for(let i = 1; i < particlesCount * 3; i+=3) {
+                    positions[i] += 0.05 + Math.random() * 0.05; // Move up
+                    // Reset if too high
+                    if(positions[i] > 50) {
+                        positions[i] = -50;
+                    }
+                    
+                    // Add slight wave motion based on time and height
+                    positions[i-1] += Math.sin(elapsedTime * 2 + positions[i] * 0.1) * 0.02;
+                }
+                particlesGeometry.attributes.position.needsUpdate = true;
+
+                // Subtle interaction with mouse
+                camera.position.x += ((mouseX - window.innerWidth / 2) * 0.005 - camera.position.x) * 0.05;
+                camera.position.y += (-(mouseY - window.innerHeight / 2) * 0.005 - camera.position.y) * 0.05;
+                camera.lookAt(scene.position);
+
+                renderer.render(scene, camera);
+            };
+
+            animate();
+
+            // Handle Resize
+            window.addEventListener('resize', () => {
+                camera.aspect = window.innerWidth / window.innerHeight;
+                camera.updateProjectionMatrix();
+                renderer.setSize(window.innerWidth, window.innerHeight);
+            });
+        };
+
+        // --- LOGIC ---
+        document.addEventListener('DOMContentLoaded', () => {
+            // Remove loader after a short delay
+            setTimeout(() => {
+                const loader = document.getElementById('loader');
+                loader.style.opacity = '0';
+                setTimeout(() => {
+                    loader.style.display = 'none';
+                    document.body.style.overflowY = 'auto'; // Restore scroll
+                    document.getElementById('main-content').classList.add('fade-in');
+                    initThreeJS(); // Start 3D only after loading
+                }, 1000);
+            }, 1500);
+
+            const btnReceive = document.getElementById('btn-receive');
+            const interactionArea = document.getElementById('interaction-area');
+            const giftResult = document.getElementById('gift-result');
+            const btnReset = document.getElementById('btn-reset');
+            const btnDownload = document.getElementById('btn-download');
+            const captureArea = document.getElementById('capture-area');
+            const actionButtons = document.getElementById('action-buttons');
+
+            const typeEl = document.getElementById('gift-type');
+            const titleEl = document.getElementById('gift-title');
+            const explanationEl = document.getElementById('gift-explanation');
+            const prayerEl = document.getElementById('gift-prayer');
+
+            btnReceive.addEventListener('click', () => {
+                // Add sound effect (optional, handled visually here)
+                
+                // Hide interaction area
+                interactionArea.classList.add('fade-out');
+                
+                setTimeout(() => {
+                    interactionArea.style.display = 'none';
+                    
+                    // Select random gift
+                    const randomIndex = Math.floor(Math.random() * holyGifts.length);
+                    const gift = holyGifts[randomIndex];
+
+                    // Populate data
+                    typeEl.textContent = gift.type;
+                    titleEl.textContent = gift.title;
+                    explanationEl.textContent = gift.explanation;
+                    prayerEl.textContent = gift.prayer;
+
+                    // Show result
+                    giftResult.classList.add('show');
+                    
+                    // Scroll to result smoothly
+                    giftResult.scrollIntoView({ behavior: 'smooth', block: 'center' });
+                }, 500);
+            });
+
+            btnReset.addEventListener('click', () => {
+                giftResult.classList.remove('show');
+                setTimeout(() => {
+                    interactionArea.style.display = 'block';
+                    interactionArea.classList.remove('fade-out');
+                    interactionArea.classList.add('fade-in');
+                    // Scroll back to button
+                    interactionArea.scrollIntoView({ behavior: 'smooth', block: 'center' });
+                }, 600); // Wait for CSS transition
+            });
+
+            btnDownload.addEventListener('click', () => {
+                // Estado de carga en el botón
+                const originalText = btnDownload.innerHTML;
+                btnDownload.innerHTML = '<i class="fas fa-spinner fa-spin"></i><span> Generando Story...</span>';
+                
+                // Preparar los datos en el contenedor oculto de Instagram
+                document.getElementById('export-type').textContent = typeEl.textContent;
+                document.getElementById('export-title').textContent = titleEl.textContent;
+                // Asegurar formato de citas
+                document.getElementById('export-explanation').textContent = explanationEl.textContent;
+                document.getElementById('export-prayer').textContent = prayerEl.textContent;
+
+                const exportContainer = document.getElementById('ig-export-container');
+
+                // Pequeño retraso para asegurar que el DOM actualizó los textos
+                setTimeout(() => {
+                    html2canvas(exportContainer, {
+                        scale: 1, // Escala 1 es suficiente para 1080x1920
+                        backgroundColor: '#050505',
+                        useCORS: true
+                    }).then(canvas => {
+                        // Restaurar botón
+                        btnDownload.innerHTML = originalText;
+
+                        // Crear enlace de descarga dinámico
+                        const link = document.createElement('a');
+                        const giftTitle = document.getElementById('export-title').textContent.replace(/\s+/g, '_');
+                        link.download = `Historia_Pentecostes_${giftTitle}.png`;
+                        link.href = canvas.toDataURL('image/png');
+                        link.click();
+                    }).catch(err => {
+                        console.error('Error al generar la imagen:', err);
+                        btnDownload.innerHTML = '<i class="fas fa-exclamation-triangle"></i><span> Error al guardar</span>';
+                        setTimeout(() => btnDownload.innerHTML = originalText, 3000);
+                    });
+                }, 150);
+            });
+        });
+
+    </script>
+</body>
+</html>
